@@ -98,6 +98,9 @@ fun assert(condition: bool, message: string): TestResult =
     else
         TestResult::Fail(message);
 
+fun assert_eq[T: Eq + Display](expected: T, actual: T): TestResult = 
+    assert(expected == actual, $"Expected '{actual}' to equal '{expected}'");
+
 fun skip(message: string): TestResult = TestResult::Skip(message);
 
 fun fail(message: string): TestResult = TestResult::Fail(message);

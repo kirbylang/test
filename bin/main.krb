@@ -1,31 +1,41 @@
 fun main(): unit {
+    var counter: Counter;
+
     before_each(fun () {
-        @println($"Before!");
+        counter = Counter.default();
     });
 
-    after_each(fun () {
-        @println($"After!");
-    });
-
-    test("Test A", fun () {
-        assert(1 + 1 == 2, "Test!")
-    });
-
-    test("Test B", fun () {
-        skip("Still need to write this test")
+    test("should equal 0", fun () {
+        assert_eq(0, counter.current_value())
     });
     
-    describe("WOOO", fun () {
+    describe("increment", fun () {
         before_each(fun () {
-            @println($"Before 2!");
-        });
-
-        after_each(fun () {
-            @println($"After 2!");
+            counter.increment();
         });
         
-        test("Test C", fun () {
-            fail("Whoops!")
+        test("should equal 1", fun () {
+             assert_eq(1, counter.current_value())
+        });
+
+        describe("decrement", fun () { 
+            before_each(fun () {
+                counter.decrement();
+            });
+
+            test("should equal 0 again", fun () {
+                assert_eq(0, counter.current_value())
+            });
+        });
+    });
+
+    describe("decrement", fun () { 
+        before_each(fun () {
+            counter.decrement();
+        });
+
+        test("should equal -1", fun () {
+            assert_eq(-1, counter.current_value())
         });
     });
 

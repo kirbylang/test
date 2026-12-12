@@ -1,2 +1,3 @@
 bin = "bin/main.krb"
 examples = "examples"
+libs = ["src/counter.krb", "src/lib.krb"]

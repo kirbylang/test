@@ -1,0 +1,21 @@
+struct Counter {
+    var value: i64;
+}
+
+impl Default for Counter {
+    fun default(): Self = Self { value: 0 };
+}
+
+impl Counter {
+    pub fun current_value(self): i64 {
+        self.value
+    }
+
+    pub fun increment(self): unit {
+        self.value = self.value + 1;
+    }
+
+    pub fun decrement(self): unit {
+        self.value = self.value - 1;
+    }
+}
