@@ -39,6 +39,5 @@ fun main(): unit {
         });
     });
 
-    let failures = run_tests();
-    @exit(if (failures == 0) 0 else 1)
+    @exit(if (run_tests().had_failures()) 1 else 0)
 }

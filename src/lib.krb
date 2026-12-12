@@ -114,13 +114,25 @@ fun after_each(fn: AfterEachFn): unit {
     TestScope.current_scope().after_eaches.push(fn);
 }
 
-fun run_tests(): i64 {
+struct RunResults {
+    pub let tests: i64;
+    pub let failures: i64;
+}
+
+impl RunResults {
+    pub fun had_failures(self): bool = self.failures > 0;
+}
+
+fun run_tests(): RunResults {
+    var number_of_tests = 0;
     var number_of_failures = 0;
 
     for (var i = 0; i < scopes.len(); i = i + 1) {
         let scope = scopes[i];
 
         let results = scope.tests.map(fun (test) {
+            number_of_tests = number_of_tests + 1;
+
             for (var j = 0; j < scope.before_eaches.len(); j = j + 1) {
                 let before_each = scope.before_eaches[j];
     
@@ -154,5 +166,8 @@ fun run_tests(): i64 {
         }
     }
 
-    number_of_failures
+    RunResults {
+        tests: number_of_tests,
+        failures: number_of_failures,
+    }
 }
