@@ -23,7 +23,7 @@ for path in "$@"; do
 
     mkdir -p "$(dirname "$path")"
     [ -e "$path" ] || : > "$path"
-    printf 'run\n$file\n' > "$path.argv"
+    printf 'run\n-p\n$file\n' > "$path.argv"
 
     echo "created $path"
     echo "created $path.argv"
