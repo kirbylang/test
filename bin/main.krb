@@ -1,0 +1,37 @@
+fun main(): unit {
+    test::before_each(fun () {
+        @println($"Before!");
+    });
+
+    test::after_each(fun () {
+        @println($"After!");
+    });
+
+    test::test("Test A", fun () {
+        test::assert(1 + 1 == 2, "Test!")
+    });
+
+    test::test("Test B", fun () {
+        test::skip("Still need to write this test")
+    });
+    
+    test::describe("WOOO", fun () {
+        test::before_each(fun () {
+            @println($"Before 2!");
+        });
+
+        test::after_each(fun () {
+            @println($"After 2!");
+        });
+        
+        test::test("Test C", fun () {
+            test::fail("Whoops!")
+        });
+    });
+
+    let runner = test::TestRunner.default();
+
+    @eprintln(runner);
+
+    runner.run();
+}

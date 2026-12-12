@@ -1,0 +1,125 @@
+let tests: [Test] = [];
+let scopes: [TestScope] = [];
+let before_eaches: [BeforeEachFn] = [];
+let after_eaches: [AfterEachFn] = [];
+
+type DescribeFn = fun () => unit;
+type TestFn = fun () => TestResult;
+type BeforeEachFn = fun () => unit;
+type AfterEachFn = fun () => unit;
+
+struct TestScope {
+    pub let description: string;
+}
+
+struct TestRunner {}
+
+impl TestRunner {
+    pub fun run(self): unit {
+        let results = tests.map(fun (test) {
+            for (var j = 0; j < test.before_each.len(); j = j + 1) {
+                let before_each = test.before_each[j];
+
+                before_each();
+            }
+
+            let result = test.test_fn();
+
+            for (var j = 0; j < test.after_each.len(); j = j + 1) {
+                let after_each = test.after_each[j];
+
+                after_each();
+            }
+
+            result
+        });
+
+        for (var i = 0; i < tests.len(); i = i + 1) {
+            let test = tests[i];
+            let result = results[i];
+
+            @eprintln(test);
+            @eprintln(result);
+        }
+    }
+}
+
+impl Default for TestRunner {
+    fun default(): Self = Self { };
+}
+
+impl Display for TestRunner {
+    fun to_string(self): string {
+        $"Kirby Test Runner! Tests: {tests.len()}"
+    }
+}
+
+struct Test {
+    pub let description: string;
+    pub let test_fn: TestFn;
+    pub let before_each: [BeforeEachFn];
+    pub let after_each: [AfterEachFn];
+    pub var result: TestResult;
+}
+
+impl Display for Test {
+    fun to_string(self): string = $"Test: {self.description}";
+}
+
+enum TestResult {
+    Pending,
+    Pass,
+    Fail(string),
+    Skip(string),
+}
+
+impl Default for TestResult {
+    fun default(): Self = Self::Pending;
+}
+
+impl Display for TestResult {
+    fun to_string(self): string = match (self) {
+        Self::Pending => "Pending...",
+        Self::Pass => "Pass!",
+        Self::Fail(reason) => $"Fail: {reason}",
+        Self::Skip(reason) => $"Skip: {reason}",
+    };
+}
+
+fun describe(description: string, fn: DescribeFn): unit {
+    scopes.push(TestScope {
+        description
+    });
+
+    fn();
+
+    scopes.pop();
+}
+
+fun test(description: string, test_fn: TestFn): unit {
+    tests.push(Test {
+        description,
+        test_fn,
+        before_each: before_eaches.copy(),
+        after_each: after_eaches.copy(),
+        result: TestResult.default(),
+    });
+}
+
+fun assert(condition: bool, message: string): TestResult =
+    if (condition)
+        TestResult::Pass
+    else
+        TestResult::Fail(message);
+
+fun skip(message: string): TestResult = TestResult::Skip(message);
+
+fun fail(message: string): TestResult = TestResult::Fail(message);
+
+fun before_each(fn: BeforeEachFn): unit {
+    before_eaches.push(fn);
+}
+
+fun after_each(fn: AfterEachFn): unit {
+    after_eaches.push(fn);
+}

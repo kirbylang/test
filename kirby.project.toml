@@ -1,0 +1,3 @@
+bin = "bin/main.krb"
+examples = "examples"
+libs = [["test", "src/testlib.krb"]]
