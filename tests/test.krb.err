@@ -1,0 +1,2 @@
+[line 2] Error at 'Counter': Unknown type.
+[line 2] Error at 'counter': 'counter' needs a type -- it has no initializer to infer one from.
