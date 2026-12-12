@@ -39,5 +39,11 @@ fun main(): unit {
         });
     });
 
-    run_tests();
+    let number_of_failures = run_tests();
+
+    if (number_of_failures > 0) {
+        @exit(1);
+    } else {
+        @exit(0);
+    }
 }
