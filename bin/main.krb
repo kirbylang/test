@@ -29,9 +29,5 @@ fun main(): unit {
         });
     });
 
-    let runner = test::TestRunner.default();
-
-    @eprintln(runner);
-
-    runner.run();
+    test::run_tests();
 }

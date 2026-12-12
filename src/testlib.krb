@@ -12,45 +12,31 @@ struct TestScope {
     pub let description: string;
 }
 
-struct TestRunner {}
+fun run_tests(): unit {
+    let results = tests.map(fun (test) {
+        for (var j = 0; j < test.before_each.len(); j = j + 1) {
+            let before_each = test.before_each[j];
 
-impl TestRunner {
-    pub fun run(self): unit {
-        let results = tests.map(fun (test) {
-            for (var j = 0; j < test.before_each.len(); j = j + 1) {
-                let before_each = test.before_each[j];
-
-                before_each();
-            }
-
-            let result = test.test_fn();
-
-            for (var j = 0; j < test.after_each.len(); j = j + 1) {
-                let after_each = test.after_each[j];
-
-                after_each();
-            }
-
-            result
-        });
-
-        for (var i = 0; i < tests.len(); i = i + 1) {
-            let test = tests[i];
-            let result = results[i];
-
-            @eprintln(test);
-            @eprintln(result);
+            before_each();
         }
-    }
-}
 
-impl Default for TestRunner {
-    fun default(): Self = Self { };
-}
+        let result = test.test_fn();
 
-impl Display for TestRunner {
-    fun to_string(self): string {
-        $"Kirby Test Runner! Tests: {tests.len()}"
+        for (var j = 0; j < test.after_each.len(); j = j + 1) {
+            let after_each = test.after_each[j];
+
+            after_each();
+        }
+
+        result
+    });
+
+    for (var i = 0; i < tests.len(); i = i + 1) {
+        let test = tests[i];
+        let result = results[i];
+
+        @eprintln(test);
+        @eprintln(result);
     }
 }
 
