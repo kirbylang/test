@@ -15,7 +15,7 @@ fun main(): unit {
         });
         
         test("should equal 1", fun () {
-             assert_eq(1, counter.current_value())
+            assert_eq(1, counter.current_value())
         });
 
         describe("decrement", fun () { 
@@ -39,11 +39,6 @@ fun main(): unit {
         });
     });
 
-    let number_of_failures = run_tests();
-
-    if (number_of_failures > 0) {
-        @exit(1);
-    } else {
-        @exit(0);
-    }
+    let failures = run_tests();
+    @exit(if (failures == 0) 0 else 1)
 }
