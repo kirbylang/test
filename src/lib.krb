@@ -1,13 +1,3 @@
-let scopes: [TestScope] = [
-    // Root scope
-    TestScope {
-        description: "",
-        before_eaches: [],
-        after_eaches: [],
-        tests: [],
-    }
-];
-
 struct TestScope {
     pub let description: string;
     pub let before_eaches: [BeforeEachFn];
@@ -74,46 +64,6 @@ type TestFn = fun () => TestResult;
 type BeforeEachFn = fun () => unit;
 type AfterEachFn = fun () => unit;
 
-fun describe(description: string, fn: DescribeFn): unit {
-    scopes.push(TestScope {
-        description,
-        before_eaches: [],
-        after_eaches: [],
-        tests: [],
-    });
-
-    fn();
-}
-
-fun test(description: string, test_fn: TestFn): unit {
-    TestScope.current_scope().tests.push(Test {
-        description,
-        test_fn,
-        result: TestResult.default(),
-    });
-}
-
-fun assert(condition: bool, message: string): TestResult =
-    if (condition)
-        TestResult::Pass
-    else
-        TestResult::Fail(message);
-
-fun assert_eq[T: Eq + Display](expected: T, actual: T): TestResult = 
-    assert(expected == actual, $"Expected '{actual}' to equal '{expected}'");
-
-fun skip(message: string): TestResult = TestResult::Skip(message);
-
-fun fail(message: string): TestResult = TestResult::Fail(message);
-
-fun before_each(fn: BeforeEachFn): unit {
-    TestScope.current_scope().before_eaches.push(fn);
-}
-
-fun after_each(fn: AfterEachFn): unit {
-    TestScope.current_scope().after_eaches.push(fn);
-}
-
 struct RunResults {
     pub let tests: i64;
     pub let failures: i64;
@@ -123,12 +73,12 @@ impl RunResults {
     pub fun had_failures(self): bool = self.failures > 0;
 }
 
-fun run_tests(): RunResults {
+fun run_tests(context: TestMainContext): RunResults {
     var number_of_tests = 0;
     var number_of_failures = 0;
 
-    for (var i = 0; i < scopes.len(); i = i + 1) {
-        let scope = scopes[i];
+    for (var i = 0; i < context.scopes.len(); i = i + 1) {
+        let scope = context.scopes[i];
 
         let results = scope.tests.map(fun (test) {
             number_of_tests = number_of_tests + 1;
@@ -169,5 +119,71 @@ fun run_tests(): RunResults {
     RunResults {
         tests: number_of_tests,
         failures: number_of_failures,
+    }
+}
+
+struct TestMainContext {
+    pub let scopes: [TestScope];
+}
+
+impl Default for TestMainContext {
+    fun default(): Self = Self {
+        scopes: [
+            // Root scope
+            TestScope {
+                description: "",
+                before_eaches: [],
+                after_eaches: [],
+                tests: [],
+            }
+        ]
+    };
+}
+
+impl TestMainContext {
+    fun current_scope(self): TestScope =
+        if (self.scopes.is_empty())
+            @panic("No test scopes found!")
+        else
+            self.scopes[self.scopes.len() - 1];
+
+    pub fun describe(self, description: string, fn: DescribeFn): unit {
+        self.scopes.push(TestScope {
+            description,
+            before_eaches: [],
+            after_eaches: [],
+            tests: [],
+        });
+
+        fn();
+    }
+
+    pub fun test(self, description: string, test_fn: TestFn): unit {
+        self.current_scope().tests.push(Test {
+            description,
+            test_fn,
+            result: TestResult.default(),
+        });
+    }
+
+    pub fun assert(self, condition: bool, message: string): TestResult =
+        if (condition)
+            TestResult::Pass
+        else
+            TestResult::Fail(message);
+
+    pub fun assert_eq[T: Eq + Display](self, expected: T, actual: T): TestResult = 
+        self.assert(expected == actual, $"Expected '{actual}' to equal '{expected}'");
+
+    pub fun skip(self, message: string): TestResult = TestResult::Skip(message);
+
+    pub fun fail(self, message: string): TestResult = TestResult::Fail(message);
+
+    pub fun before_each(self, fn: BeforeEachFn): unit {
+        self.current_scope().before_eaches.push(fn);
+    }
+
+    pub fun after_each(self, fn: AfterEachFn): unit {
+        self.current_scope().after_eaches.push(fn);
     }
 }
