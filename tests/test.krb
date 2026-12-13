@@ -1,0 +1,51 @@
+fun test_main(ctx: TestMainContext): unit {
+    var counter: Counter;
+
+    ctx.before_each(fun () {
+        counter = Counter.default();
+    });
+
+    ctx.test("should equal 0", fun () {
+        ctx.assert_eq(0, counter.current_value())
+    });
+    
+    ctx.describe("increment", fun () {
+        ctx.before_each(fun () {
+            counter.increment();
+        });
+        
+        ctx.test("should equal 1", fun () {
+            ctx.assert_eq(1, counter.current_value())
+        });
+
+        ctx.describe("decrement", fun () { 
+            ctx.before_each(fun () {
+                counter.decrement();
+            });
+
+            ctx.test("should equal 0 again", fun () {
+                ctx.assert_eq(0, counter.current_value())
+            });
+        });
+    });
+
+    ctx.describe("decrement", fun () { 
+        ctx.before_each(fun () {
+            counter.decrement();
+        });
+
+        ctx.test("should equal -1", fun () {
+            ctx.assert_eq(-1, counter.current_value())
+        });
+    });
+
+    
+}
+
+fun main(): unit {
+    let context = TestMainContext.default();
+
+    test_main(context);
+
+    @exit(if (run_tests(context).had_failures()) 1 else 0)
+}

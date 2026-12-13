@@ -1,0 +1,8 @@
+Test: should equal 0
+Pass!
+Test: should equal 1
+Pass!
+Test: should equal 0 again
+Pass!
+Test: should equal -1
+Pass!
