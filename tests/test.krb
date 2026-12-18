@@ -1,5 +1,5 @@
 fun test_main(ctx: TestMainContext): unit {
-    var counter: Counter;
+    var counter: Counter = Counter.default();
 
     ctx.before_each(fun () {
         counter = Counter.default();
